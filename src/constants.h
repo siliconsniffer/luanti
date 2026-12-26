@@ -106,13 +106,10 @@
 // when filtering is enabled.
 #define TEXTURE_FILTER_MIN_SIZE 192U
 
-<<<<<<< HEAD
 // Resolution of clocks that SSCSM has access to, in us.
 // Used as countermeasure against side-channel attacks.
 #define SSCSM_CLOCK_RESOLUTION_US 20
-=======
 
 // Luanti config filenames
 #define CONFIGFILE "luanti.conf"
 #define LEGACY_CONFIGFILE "minetest.conf"
->>>>>>> contributor/new_dirs

@@ -58,6 +58,7 @@
 #endif
 
 #include "debug.h"
+#include "constants.h"
 #include "filesys.h"
 #include "log.h"
 #include "util/string.h"
@@ -528,12 +529,7 @@ bool setSystemPaths()
 		// Use "C:\Users\<user>\AppData\Roaming\<PROJECT_NAME_C>"
 		len = GetEnvironmentVariable("APPDATA", buf, sizeof(buf));
 		FATAL_ERROR_IF(len == 0 || len > sizeof(buf), "Failed to get APPDATA");
-<<<<<<< HEAD
-		// TODO: Luanti with migration
-		path_user = std::string(buf) + DIR_DELIM "Minetest";
-=======
 		path_user = std::string(buf) + DIR_DELIM PROJECT_NAME_C;
->>>>>>> contributor/new_dirs
 	} else {
 		path_user = std::string(buf);
 	}
@@ -609,17 +605,12 @@ bool setSystemPaths()
 	if (user_path_env) {
 		path_user = std::move(user_path_env.value());
 	} else {
-<<<<<<< HEAD
-		// TODO: luanti with migration
-		path_user = std::string(getHomeOrFail()) + DIR_DELIM "." "minetest";
-=======
 		const char *const xdg_data = getenv("XDG_DATA_HOME");
 		if (xdg_data) {
 			path_user = std::string(xdg_data);
 		} else {
 			path_user = std::string(getHomeOrFail()) + DIR_DELIM ".local" DIR_DELIM "share" DIR_DELIM PROJECT_NAME;
 		}
->>>>>>> contributor/new_dirs
 	}
 
 	return true;
@@ -663,12 +654,8 @@ bool setSystemPaths()
 		path_user = std::move(user_path_env.value());
 	} else {
 		path_user = std::string(getHomeOrFail())
-<<<<<<< HEAD
-			+ "/Library/Application Support/" "minetest";
-=======
 			+ "/Library/Application Support/"
 			PROJECT_NAME;
->>>>>>> contributor/new_dirs
 	}
 	return true;
 }
@@ -696,12 +683,7 @@ bool setSystemPaths()
 	if (user_path_env) {
 		path_user = std::move(user_path_env.value());
 	} else {
-<<<<<<< HEAD
-		// TODO: luanti with migration
-		path_user  = std::string(getHomeOrFail()) + DIR_DELIM "." "minetest";
-=======
 		path_user  = std::string(getHomeOrFail()) + DIR_DELIM "." PROJECT_NAME;
->>>>>>> contributor/new_dirs
 	}
 	return true;
 }
@@ -817,20 +799,10 @@ void initializePaths()
 	const char *cache_dir = getenv("XDG_CACHE_HOME");
 	const char *home_dir = getenv("HOME");
 	if (cache_dir && cache_dir[0] != '\0') {
-<<<<<<< HEAD
-		// TODO: luanti with migration
-		path_cache = std::string(cache_dir) + DIR_DELIM "minetest";
-	} else if (home_dir) {
-		// Then try $HOME/.cache/PROJECT_NAME
-		// TODO: luanti with migration
-		path_cache = std::string(home_dir) + DIR_DELIM ".cache"
-			DIR_DELIM "minetest";
-=======
 		path_cache = std::string(cache_dir) + DIR_DELIM PROJECT_NAME;
 	} else if (home_dir) {
 		// Then try $HOME/.cache/PROJECT_NAME
 		path_cache = std::string(home_dir) + DIR_DELIM ".cache" DIR_DELIM PROJECT_NAME;
->>>>>>> contributor/new_dirs
 	} else {
 		// If neither works, use $PATH_USER/cache
 		path_cache = path_user + DIR_DELIM "cache";
@@ -1139,7 +1111,7 @@ static std::string xdg_get_config_dir() {
 std::optional<std::string> getPlatformSpecificConfigFile() {
 	std::string config_home = xdg_get_config_dir();
 	fs::CreateAllDirs(config_home);
-	return config_home + DIR_DELIM CONFIGFILE;
+	return config_home + DIR_DELIM + CONFIGFILE;
 }
 
 #else
