@@ -8,7 +8,7 @@ it's now called `core` due to the renaming of Luanti (formerly Minetest).
 Note that `core` has already existed since version 0.4.10, so you can use it
 safely without breaking backwards compatibility.
 
-* More information at <http://www.luanti.org/>
+* More information at <https://www.luanti.org/>
 * Additional documentation: <https://docs.luanti.org/>
 * (Unofficial) Luanti Modding Book by rubenwardy: <https://rubenwardy.com/minetest_modding_book/>
 * Modding tools: <https://github.com/luanti-org/modtools>
@@ -32,7 +32,7 @@ Programming in Lua
 ------------------
 
 If you have any difficulty in understanding this, please read
-[Programming in Lua](http://www.lua.org/pil/).
+[Programming in Lua](https://www.lua.org/pil/).
 
 Startup
 -------
@@ -768,7 +768,7 @@ Examples:
 
 `x` and `y` are integers [imageframe].
 A `<texture>` (in `<textures>`) can contain texture modifiers, but these must
-be escaped according to the rules in [Escaping](#Escaping).
+be escaped according to the rules in [Escaping](#escaping).
 
 Creates a texture of size `<w>` times `<h>` and blits the listed files to their
 specified coordinates. The background is black and transparent (`#00000000`).
@@ -3113,7 +3113,7 @@ Elements
 * Clients older than this version can neither show newer elements nor display
   elements with new arguments correctly.
 * Available since feature `formspec_version_element`.
-* See also: [Version History](#version-history).
+* See also: [Formspec Version History](#formspec-version-history).
 
 ### `size[<W>,<H>,<fixed_size>]`
 
@@ -3917,7 +3917,9 @@ Some types may inherit styles from parent types.
     * borderwidths - Integer. Sets the width(s) of the borders in pixels. If the width is
       negative, the border will extend inside the box, whereas positive extends outside
       the box. A width of zero results in no border; this is default.
-* button, button_exit, image_button, item_image_button
+* button, button_exit, image_button, image_button_exit, item_image_button
+    * Compatibility note: Clients prior to 5.19.0 did use the "image_button"
+      element style for "image_button_exit" elements.
     * alpha - boolean, whether to draw alpha in bgimg. Default true.
     * bgcolor - color, sets button tint.
     * bgcolor_hovered - color when hovered. Defaults to a lighter bgcolor when not provided.
@@ -8192,8 +8194,8 @@ Server
 
 * `core.request_shutdown([message, [reconnect, [delay]]])`: request for
   server to shut down
-    * `message`: kick message shown to clients
-    * `reconnect`: if true displays a reconnect button on clients (default: false)
+    * `message`: clients display this kick message on multiplayer servers
+    * `reconnect`: if true, clients display a reconnect button on multiplayer servers (default: false)
     * `delay` adds an optional delay (in seconds) before shutdown.
       A negative number cancels the current active shutdown.
       Zero (the default) triggers an immediate shutdown.
@@ -9394,20 +9396,34 @@ child will follow movement and rotation of that bone.
     * sets the object's full list of armor groups
     * same table syntax as for `get_armor_groups`
     * note: all armor groups not in the table will be removed
-* `set_attach(parent[, bone, position, rotation, forced_visible])`
+* `set_attach(parent[, bone, position, rotation, force_visible])`
     * Attaches object to `parent`
     * See 'Attachments' section for details
     * `parent`: `ObjectRef` to attach to
     * `bone`: Bone to attach to. Default is `""` which attaches to the parent object's origin.
     * `position`: relative position, default `{x=0, y=0, z=0}`
     * `rotation`: relative rotation in degrees, default `{x=0, y=0, z=0}`
-    * `forced_visible`: Boolean to control whether the attached entity
+    * `force_visible`: Boolean to control whether the attached entity
        should appear in first person, default `false`.
     * This command may fail silently (do nothing) when it would result
       in circular attachments.
-* `get_attach()`:
-    * returns current attachment parameters or nil if it isn't attached
-    * If attached, returns `parent`, `bone`, `position`, `rotation`, `forced_visible`
+* `set_attach(attachment_params)`
+    * The overload of the method above available since 5.19.0, takes the params in the following table form:
+      ```lua
+      {
+          parent = `ObjectRef`,
+          bone = "...",
+          position = {x=...,y=...,z=...},
+          rotation = {x=...,y=...,z=...},
+          force_visible = false/true,
+          move_camera = false/true
+      }
+      ```
+      * `move_camera`: Boolean to control whether the camera of the attached player object
+       should move by `position`, default `false`.
+* `get_attach([table_form])`:
+    * returns current attachment parameters or nil if it isn't attached either in the table form
+      (`table_form` is `true`) or in the list one (see `set_attach` methods above).
 * `get_children()`: returns a list of ObjectRefs that are attached to the
     object.
 * `set_detach()`: Detaches object. No-op if object was not attached.
@@ -10572,9 +10588,10 @@ Player properties need to be saved manually.
     -- is within `stepheight` and if the object current max Y in the world
     -- is greater or equal than the node min Y.
 
-    automatic_face_movement_dir = 0.0,
+    automatic_face_movement_dir = false,
     -- Automatically set yaw to movement direction, offset in degrees.
     -- 'false' to disable.
+    -- Do not use this together with set_rotation().
 
     automatic_face_movement_max_rotation_per_sec = -1,
     -- Limit automatic rotation to this value in degrees per second.

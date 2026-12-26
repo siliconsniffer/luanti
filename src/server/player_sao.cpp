@@ -120,11 +120,13 @@ std::string PlayerSAO::getClientInitializationData(u16 protocol_version)
 		if (anim.state != TrackAnimation::State::STOPPED)
 			append_message(generateUpdateAnimationCommand(track));
 	}
+	if (m_sprite_animation)
+		append_message(generateSetSpriteCommand(*m_sprite_animation));
 	for (const auto &it : m_bone_override) {
 		append_message(generateUpdateBoneOverrideCommand(
 			it.first, it.second));
 	}
-	append_message(generateUpdateAttachmentCommand());
+	append_message(generateUpdateAttachmentCommand(protocol_version));
 	append_message(generateUpdatePhysicsOverrideCommand());
 
 	for (const auto &id : getAttachmentChildIds()) {
@@ -232,7 +234,7 @@ void PlayerSAO::step(float dtime, bool send_recommended)
 	}
 
 	// If attached, check that our parent is still there. If it isn't, detach.
-	if (m_attachment_parent_id && !getParent()) {
+	if (m_attachment.parent_id && !getParent()) {
 		// This is handled when objects are removed from the map
 		warningstream << "PlayerSAO::step() id=" << m_id <<
 			" is attached to nonexistent parent. This is a bug." << std::endl;
@@ -264,6 +266,18 @@ void PlayerSAO::step(float dtime, bool send_recommended)
 	// the last known origin.
 	if (auto *parent = getParent()) {
 		v3f pos = parent->getBasePosition();
+
+		// Stay in sync with `GenericCAO::getPosition()` to ensure correct shootline
+		// calculations. This is relevant for the Lua API and interaction range checks.
+		// Note: This does not take bones into consideration.
+		if (m_attachment.flags & AttachmentData::MOVE_CAMERA) {
+			if (auto *unit_parent = dynamic_cast<UnitSAO *>(parent)) {
+				// Rotate the offset like the clients do for attachments
+				pos += unit_parent->getTotalRotation() * m_attachment.position;
+			} else {
+				pos += m_attachment.position;
+			}
+		}
 		m_last_good_position = pos;
 		setBasePosition(pos);
 

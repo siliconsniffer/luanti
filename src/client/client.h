@@ -521,6 +521,7 @@ private:
 	std::string m_address_name;
 	ELoginRegister m_allow_login_or_register = ELoginRegister::Any;
 	Camera *m_camera = nullptr;
+	std::string m_last_movement_data;
 	std::unique_ptr<Minimap> m_minimap;
 
 	// Server serialization version
@@ -562,7 +563,6 @@ private:
 	StaticLighting m_committed_static_light;
 
 	// Auth data
-	std::string m_playername;
 	std::string m_password;
 	// If set, this will be sent (and cleared) upon a TOCLIENT_ACCEPT_SUDO_MODE
 	std::string m_new_password;

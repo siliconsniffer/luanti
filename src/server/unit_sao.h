@@ -29,6 +29,12 @@ public:
 	struct Animation {
 		std::unordered_map<scene::TrackId, TrackAnimation> tracks;
 	};
+	struct SpriteAnimation {
+		v2s16 p;
+		u16 num_frames;
+		f32 framelength;
+		bool select_horiz_by_yawpitch;
+	};
 
 	UnitSAO(ServerEnvironment *env, v3f pos);
 	virtual ~UnitSAO() = default;
@@ -75,11 +81,9 @@ public:
 
 	// Attachments
 	ServerActiveObject *getParent() const override;
-	inline bool isAttached() const { return m_attachment_parent_id != 0; }
-	void setAttachment(object_t parent_id, const std::string &bone, v3f position,
-			v3f rotation, bool force_visible) override;
-	void getAttachment(object_t *parent_id, std::string *bone, v3f *position,
-			v3f *rotation, bool *force_visible) const override;
+	inline bool isAttached() const { return m_attachment.parent_id != 0; }
+	void setAttachment(const AttachmentData &attachment) override;
+	void getAttachment(AttachmentData &attachment) const override;
 	void clearChildAttachments() override;
 	void addAttachmentChild(object_t child_id) override;
 	void removeAttachmentChild(object_t child_id) override;
@@ -94,7 +98,7 @@ public:
 	void sendOutdatedData();
 
 	// Update packets
-	std::string generateUpdateAttachmentCommand() const;
+	std::string generateUpdateAttachmentCommand(u16 protocol_version) const;
 	std::string generateUpdateAnimationSpeedCommand(const scene::TrackId &track) const;
 	std::string generateUpdateAnimationCommand(const scene::TrackId &track) const;
 	std::string generateStopAnimationCommand(const scene::TrackId &track) const;
@@ -106,6 +110,7 @@ public:
 	std::string generateSetPropertiesCommand(const ObjectProperties &prop) const;
 	static std::string generateUpdateBoneOverrideCommand(
 			const std::string &bone, const BoneOverride &props);
+	static std::string generateSetSpriteCommand(const SpriteAnimation &anim);
 	void sendPunchCommand();
 
 protected:
@@ -124,7 +129,9 @@ protected:
 	// Stores position and rotation for each bone name
 	std::unordered_map<std::string, BoneOverride> m_bone_override;
 
-	object_t m_attachment_parent_id = 0;
+	AttachmentData m_attachment;
+
+	std::optional<SpriteAnimation> m_sprite_animation;
 
 	void clearAnyAttachments();
 	virtual void onMarkedForDeactivation() override {
@@ -157,9 +164,5 @@ private:
 
 	// Attachments
 	std::unordered_set<object_t> m_attachment_child_ids;
-	std::string m_attachment_bone = "";
-	v3f m_attachment_position;
-	v3f m_attachment_rotation;
 	bool m_attachment_sent = false;
-	bool m_force_visible = false;
 };
